@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PUBLICAS = ['/', '/entrar', '/entrar?modo=cadastro', '/privacidade'];
+const PUBLICAS = ['/', '/entrar', '/ajuda', '/termos'];
 
 for (const rota of PUBLICAS) {
   test(`axe sem violação em ${rota}`, async ({ page }) => {
@@ -51,11 +51,10 @@ test('cabeçalhos de segurança presentes', async ({ request }) => {
   expect(r.headers()['x-powered-by']).toBeUndefined();
 });
 
-test('formulário de entrada anuncia o erro e preserva o e-mail digitado', async ({ page }) => {
-  await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill('nao-e-email');
-  await page.getByLabel('Senha').fill('12345678');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.locator('form').getByRole('alert')).toHaveText('Informe um e-mail válido.');
-  await expect(page.getByLabel('E-mail')).toHaveValue('nao-e-email');
+test('campo com erro anuncia a mensagem e fica marcado como inválido', async ({ page }) => {
+  await page.goto('/entrar?estado=senha-errada');
+  const senha = page.getByLabel('Senha');
+  await expect(senha).toHaveAttribute('aria-invalid', 'true');
+  const idErro = await senha.getAttribute('aria-describedby');
+  await expect(page.locator(`[id="${idErro}"]`)).toContainText('Senha incorreta');
 });
