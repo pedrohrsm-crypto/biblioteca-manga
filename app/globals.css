@@ -17,6 +17,8 @@
   --cor-foco: #b3261e;
   --cor-erro: #b3261e;
   --cor-sucesso: #1e6b34;
+  --cor-bloco: #e3e5ea;
+  --cor-bloco-forte: #767d8c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -31,6 +33,8 @@
     --cor-foco: #ffb4a8;
     --cor-erro: #ffb4a8;
     --cor-sucesso: #8fd9a0;
+    --cor-bloco: #2a2e38;
+    --cor-bloco-forte: #8a91a0;
   }
 }
 
@@ -45,6 +49,25 @@
   --cor-foco: #ffb4a8;
   --cor-erro: #ffb4a8;
   --cor-sucesso: #8fd9a0;
+  --cor-bloco: #2a2e38;
+  --cor-bloco-forte: #8a91a0;
+}
+
+/* Sépia: tema novo da média fidelidade (leitura noturna sem o branco da tela). Vem depois do bloco
+ * do sistema para vencer o escuro automático quando o leitor escolhe sépia. */
+:root[data-tema="sepia"] {
+  --cor-fundo: #f4ecd8;
+  --cor-superficie: #eadfc6;
+  --cor-texto: #2e2415;
+  --cor-texto-suave: #58472d;
+  --cor-borda: #7d6a47;
+  --cor-primaria: #7a3f0e;
+  --cor-texto-na-primaria: #fffaf0;
+  --cor-foco: #9c1c14;
+  --cor-erro: #9c1c14;
+  --cor-sucesso: #2f5d2a;
+  --cor-bloco: #ddd0ae;
+  --cor-bloco-forte: #7d6a47;
 }
 
 @theme inline {
@@ -58,6 +81,8 @@
   --color-foco: var(--cor-foco);
   --color-erro: var(--cor-erro);
   --color-sucesso: var(--cor-sucesso);
+  --color-bloco: var(--cor-bloco);
+  --color-bloco-forte: var(--cor-bloco-forte);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 

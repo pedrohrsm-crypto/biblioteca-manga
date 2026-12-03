@@ -137,7 +137,53 @@ abre na posição mais recente de qualquer aparelho e avisa quando a do aparelho
 Condições de conferência, fixadas desde já: os três estados (carregando, vazio, erro) em toda tela que lê dados;
 360 px (D3); fonte a 140%; temas claro, escuro e sépia; alvo de toque de 44 px ou mais; o leitor de CBZ da direita
 para a esquerda; contagem de toques do critério (a), que é enviar e começar a ler em até 3 toques.
-<Wireframes preenchidos no Dia 0.>
+### Wireframes em código (frente `media-fidelidade`, 3-Dez-2026, #5)
+As 13 telas do mapa da §1 existem como rota, em cinza, com dados fictícios fixos e textos reais em pt-BR. Nada lê nem grava
+em banco: o estado de cada tela vem de `?estado=` (a faixa "Prévia", no topo de cada tela, lista os estados e troca o tema).
+O mapa de telas e estados mora em **um lugar só**: `components/previa/telas.ts`. As páginas, a faixa e o e2e leem dele.
+
+| # | Tela | Rota na prévia | Estados (`?estado=`) |
+|---|---|---|---|
+| 1 | Início | `/` | `carregando`, `indisponivel` |
+| 2 | Entrar | `/entrar` | `senha-errada`, `nao-convidado`, `recuperar`, `recuperar-enviado`, `criar-senha`, `sessao-expirada` |
+| 3 | Estante | `/estante` | `carregando`, `erro`, `vazia`, `sem-resultado`, `sem-leitura`, `boas-vindas` |
+| 4 | Obra | `/obra/o1` (própria), `/obra/a1` (acervo) | `carregando`, `erro`, `confirmar-recomecar`, `confirmar-excluir` |
+| 5 | Enviar | `/enviar` | `sem-espaco`, `maior-que-cota`, `enviando`, `falhou`, `recusado`, `pronto` |
+| 6 | Leitor de EPUB | `/ler/o1` | `carregando`, `nao-abriu`, `outro-aparelho`, `painel`, `fim`, `url-renovada` |
+| 7 | Leitor de mangá (CBZ) | `/ler/o2` (`?direcao=ltr` troca a direção) | os do 6 e `pagina-nao-baixa` |
+| 8 | Acervo | `/acervo` | `carregando`, `erro` |
+| 9 | Recomendações | `/recomendacoes` | `carregando`, `sem-historico`, `tudo-lido` |
+| 10 | Conta | `/conta-previa` (ver o desvio abaixo) | `reautenticacao` (`&para=exportar` ou `&para=excluir`), `exportacao-pronta`, `exclusao-pendente` |
+| 11 | Ajuda e FAQ | `/ajuda` | — |
+| 12 | Termos e privacidade | `/termos` | — |
+| 13 | Não encontrado | qualquer rota inválida, ou `/obra/x-outra-conta` | — |
+
+**Navegação:** Estante, Acervo, Enviar e Conta ficam na barra inferior no celular e no topo no computador, nas telas 3, 4, 5, 8, 9 e 10.
+Início, Entrar, Ajuda, Termos, Leitor e Não encontrado não têm a barra, e todas têm "voltar" (a origem do "voltar" vem de uma lista
+fechada, nunca de um caminho da URL). Obra de outra conta e obra inexistente respondem 404, nunca 403.
+
+**Desvios e decisões da frente** (o PM confirma):
+1. **Conta em `/conta-previa`, não em `/conta`.** O proxy do starter manda `/conta` sem sessão para `/entrar` (`lib/seguranca/papeis.ts`,
+   fora da fronteira desta frente). A constante `ROTA_CONTA` (`components/previa/telas.ts`) é a única linha a trocar quando a frente de contas
+   ligar a sessão (risco #4). A `/conta` do starter segue intacta e protegida.
+2. `/entrar` foi substituída pelo wireframe (o brief permite). O formulário real (`app/entrar/formulario.tsx`, `acoes.ts`) ficou no repositório, sem uso, para a frente de contas.
+3. `/privacidade` do starter agora redireciona para `/termos` (tela 12).
+4. O cabeçalho "Produto" do layout raiz saiu: cada grupo de telas tem a sua navegação. As páginas do starter `/conta` e `/admin` ficam sem cabeçalho até a frente de contas.
+5. Tema **sépia** novo em `app/globals.css`, com par em todos os tokens; mais os tokens `--cor-bloco` e `--cor-bloco-forte` (cinzas do wireframe) nos 4 blocos. `lib/ui/tokens.test.ts` ganhou o tema sépia e os pares dos cinzas.
+6. Controles ilustrativos, sem ação na prévia: tamanho da fonte, espaçamento, "Marcar como lido" e "Baixar estante.json".
+
+**Contagem de toques da jornada "enviar e começar a ler" (critério a):** Estante → **1.** Enviar (barra) → **2.** Escolher arquivo → Pronto → **3.** Ler agora → Leitor =
+**3 toques no app**, medidos no e2e (`jornada: enviar e começar a ler`). Ressalva: ao escolher o arquivo no seletor do sistema (fora do app), o envio começa sozinho;
+na prévia o botão leva direto ao "Pronto". Contando a escolha no seletor do sistema, são 4 interações.
+
+**Conferência (números de 3-Dez-2026, desta árvore):**
+- [x] 13 telas com rota e navegação do mapa: e2e `mapa de telas` e `navegação`.
+- [x] Carregando, vazio e erro nas telas que leem dados, alcançáveis por `?estado=`.
+- [x] Axe (WCAG 2.0 a 2.2 AA) sem violação em cada tela e estado a 360 px, e a 140% de fonte sem rolagem horizontal; matriz tela × tema (claro, escuro, sépia) a 360 px com 140%.
+- [x] Alvo de toque de 44 px ou mais, medido em todo link, botão, campo e resumo de cada tela e estado a 360 px (inclusive a faixa de prévia aberta).
+- [x] Capturas das 13 telas a 360 px nos 3 temas: `docs/freelance/media-fidelidade/` (39 imagens; a faixa "Prévia" aparece fechada no topo).
+- [ ] Conferência UX/UI e Revisão Textual: do PM, depois do PR.
+
 
 ## 3. Alta fidelidade — Dia 1
 <Preenchida no Dia 1: Estante e Leitor.>

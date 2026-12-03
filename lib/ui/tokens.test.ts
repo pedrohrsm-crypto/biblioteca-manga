@@ -16,6 +16,7 @@ const TEMAS = {
   claro: bloco(/^:root\s*\{([^}]*)\}/m),
   'escuro (sistema)': bloco(/:root:not\(\[data-tema="claro"\]\)\s*\{([^}]*)\}/),
   'escuro (escolhido)': bloco(/:root\[data-tema="escuro"\]\s*\{([^}]*)\}/),
+  sépia: bloco(/:root\[data-tema="sepia"\]\s*\{([^}]*)\}/),
 };
 
 // [frente, fundo, mínimo]
@@ -31,6 +32,12 @@ const PARES: Array<[string, string, number]> = [
   ['cor-foco', 'cor-fundo', 3],
   ['cor-foco', 'cor-superficie', 3],
   ['cor-borda', 'cor-fundo', 3],
+  // Blocos de cinza do wireframe (capas, esqueletos, barras): texto sobre o bloco e o bloco sobre o fundo.
+  ['cor-texto', 'cor-bloco', 4.5],
+  ['cor-texto-suave', 'cor-bloco', 4.5],
+  ['cor-foco', 'cor-bloco', 3],
+  ['cor-bloco-forte', 'cor-fundo', 3],
+  ['cor-erro', 'cor-superficie', 4.5],
 ];
 
 describe('tokens de cor', () => {

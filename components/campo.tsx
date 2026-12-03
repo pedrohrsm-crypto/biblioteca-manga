@@ -24,7 +24,7 @@ export function Campo({ nome, rotulo, tipo = 'text', valor, erro, autoComplete, 
         required={obrigatorio}
         aria-invalid={erro ? true : undefined}
         aria-describedby={idErro}
-        className="w-full rounded-md border border-borda bg-fundo px-3 py-2 text-texto"
+        className="min-h-11 w-full rounded-md border border-borda bg-fundo px-3 py-2 text-texto"
       />
       {erro ? <p id={idErro} className="text-sm text-erro">{erro}</p> : null}
     </div>
