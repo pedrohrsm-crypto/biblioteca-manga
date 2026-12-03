@@ -4,6 +4,7 @@
 // em até 3 toques. O mapa vem de components/previa/telas.ts: a mesma fonte das páginas.
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { CHAVE_TEMA } from '../components/previa/tema-chave';
 import { TELAS, type ChaveTela } from '../components/previa/telas';
 
 const CHAVES = Object.keys(TELAS) as ChaveTela[];
@@ -20,7 +21,7 @@ async function violacoes(page: Page) {
 const sobraHorizontal = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const fonte140 = (page: Page) => page.addStyleTag({ content: 'html { font-size: 140% !important; }' });
 async function comTema(page: Page, tema: (typeof TEMAS)[number]) {
-  await page.addInitScript((t) => window.localStorage.setItem('biblioteca-tema', t), tema);
+  await page.addInitScript(([chave, t]) => window.localStorage.setItem(chave, t), [CHAVE_TEMA, tema]);
 }
 
 test.describe('mapa de telas', () => {
@@ -174,8 +175,8 @@ test.describe('jornada: enviar e começar a ler (critério a: até 3 toques)', (
     await toque(page.getByRole('link', { name: 'Escolher arquivo' }));
     await expect(page.getByText('Pronto! A obra está na sua estante')).toBeVisible();
     await toque(page.getByRole('link', { name: 'Ler agora' }));
-    await expect(page).toHaveURL(/\/ler\/o2$/);
-    await expect(page.getByRole('img', { name: /Página 12/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/ler\/n1$/);
+    await expect(page.getByText('O sertanejo é, antes de tudo, um forte.')).toBeVisible();
     expect(toques).toBeLessThanOrEqual(3);
     expect(toques).toBe(3);
   });
@@ -228,6 +229,50 @@ test.describe('regras de tela', () => {
     await expect(page.getByText('Leitura da esquerda para a direita')).toBeVisible();
     const ltr = await page.getByRole('link', { name: /Próxima página|Página anterior/ }).allTextContents();
     expect(ltr).toEqual(['Página anterior', 'Próxima página']);
+  });
+
+  test('Leitor de mangá: a direção escolhida vale em todos os links (fechar o painel, página, fim)', async ({ page }) => {
+    await page.goto('/ler/o2?estado=painel&direcao=ltr');
+    await expect(page.getByRole('link', { name: 'Fechar o painel' })).toHaveAttribute('href', '/ler/o2?direcao=ltr');
+    await page.getByRole('link', { name: 'Fechar o painel' }).click();
+    await expect(page.getByText('Leitura da esquerda para a direita')).toBeVisible();
+    await page.getByRole('link', { name: 'Próxima página' }).click();
+    await expect(page).toHaveURL(/estado=fim&direcao=ltr$/);
+    await page.goto('/ler/o2?estado=painel');
+    await page.getByRole('link', { name: 'Esquerda para a direita' }).click();
+    await expect(page).toHaveURL(/estado=painel&direcao=ltr$/);
+  });
+
+  test('Leitor: a obra não começada mostra 0%, não 1%', async ({ page }) => {
+    await page.goto('/ler/a1');
+    await expect(page.getByText('Início · 0%')).toBeVisible();
+  });
+
+  test('Enviar: o "Pronto" mostra uma obra nova, e a barra de espaço já a conta', async ({ page }) => {
+    await page.goto('/enviar?estado=pronto');
+    await expect(page.locator('main').getByRole('status')).toContainText('Os Sertões.epub');
+    await expect(page.getByText('22,2 MB de 50 MB')).toBeVisible();
+    await page.goto('/estante');
+    await expect(page.getByText('Os Sertões')).toHaveCount(0);
+  });
+
+  test('"de" desconhecido ou perigoso é ignorado, e não injeta parâmetros', async ({ page }) => {
+    await page.goto('/obra/o1?de=x%26estado%3Dcarregando');
+    await expect(page.getByRole('link', { name: 'Recomeçar' })).toHaveAttribute('href', '/obra/o1?estado=confirmar-recomecar');
+    await page.goto('/ajuda?de=constructor');
+    await expect(page.getByRole('link', { name: 'Voltar' })).toHaveAttribute('href', '/');
+  });
+
+  test('/privacidade do starter leva à tela de Termos e privacidade', async ({ page }) => {
+    await page.goto('/privacidade');
+    await expect(page).toHaveURL(/\/termos$/);
+  });
+
+  test('o tema salvo vale já na primeira pintura (script do <head>), sem esperar a hidratação', async ({ page }) => {
+    await comTema(page, 'sepia');
+    await page.route('**/_next/static/chunks/*.js', (r) => r.abort());
+    await page.goto('/estante', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('data-tema', 'sepia');
   });
 
   test('Leitor: o painel Aa muda por tipo (EPUB: fonte; CBZ: direção)', async ({ page }) => {
