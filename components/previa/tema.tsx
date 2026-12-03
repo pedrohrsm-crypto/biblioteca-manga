@@ -3,9 +3,9 @@
 // sempre em try/catch) e vira `data-tema` na <html>, que os tokens de app/globals.css leem.
 // Na versão real a preferência vai para a conta (ideia I-04); aqui é só da prévia.
 import { useEffect, useSyncExternalStore } from 'react';
+import { CHAVE_TEMA } from './tema-chave';
 
 export type Tema = 'sistema' | 'claro' | 'escuro' | 'sepia';
-const CHAVE = 'biblioteca-tema';
 const EVENTO = 'biblioteca-tema-mudou';
 const TEMAS: Array<{ id: Tema; rotulo: string }> = [
   { id: 'sistema', rotulo: 'Sistema' },
@@ -19,7 +19,7 @@ let emMemoria: Tema = 'sistema';
 
 function ler(): Tema {
   try {
-    const v = window.localStorage.getItem(CHAVE);
+    const v = window.localStorage.getItem(CHAVE_TEMA);
     return TEMAS.some((t) => t.id === v) ? (v as Tema) : emMemoria;
   } catch {
     return emMemoria;
@@ -29,7 +29,7 @@ function ler(): Tema {
 function guardar(id: Tema) {
   emMemoria = id;
   try {
-    window.localStorage.setItem(CHAVE, id);
+    window.localStorage.setItem(CHAVE_TEMA, id);
   } catch {
     // já está em memória
   }
@@ -52,7 +52,8 @@ function assinar(aviso: () => void) {
 
 function useTema(): Tema {
   const tema = useSyncExternalStore(assinar, ler, () => 'sistema' as Tema);
-  useEffect(() => aplicar(tema), [tema]);
+  // Lê o valor real (não o do servidor, sempre 'sistema') para não apagar o tema que o script do <head> já aplicou.
+  useEffect(() => aplicar(ler()), [tema]);
   return tema;
 }
 

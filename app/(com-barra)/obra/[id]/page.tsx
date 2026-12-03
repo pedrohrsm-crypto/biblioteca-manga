@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Botao, BotaoInerte, Capa, Carregando, Erro, Pagina, Progresso, Voltar, Aviso } from '@/components/previa/blocos';
 import { Faixa } from '@/components/previa/faixa';
 import { MB, ROTULO_STATUS, obraPorId } from '@/components/previa/dados';
-import { estadoDe, origemDe } from '@/components/previa/telas';
+import { chaveDeOrigem, estadoDe, origemDe } from '@/components/previa/telas';
 
 export const metadata: Metadata = { title: 'Obra' };
 
@@ -13,7 +13,7 @@ export default async function Obra({ params, searchParams }: PageProps<'/obra/[i
   const obra = obraPorId(id);
   if (!obra) notFound();
   const estado = estadoDe('obra', q.estado);
-  const de = typeof q.de === 'string' ? q.de : undefined;
+  const de = chaveDeOrigem(q.de);
   const doAcervo = obra.origem === 'acervo';
   const volta = origemDe(de, doAcervo ? '/acervo' : '/estante');
   const rotuloVolta = volta === '/acervo' ? 'Acervo' : volta === '/recomendacoes' ? 'Recomendações' : 'Estante';

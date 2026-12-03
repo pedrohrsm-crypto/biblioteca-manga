@@ -13,7 +13,8 @@ export default async function Entrar({ searchParams }: PageProps<'/entrar'>) {
   const q = await searchParams;
   const estado = estadoDe('entrar', q.estado);
   const obra = typeof q.obra === 'string' ? obraPorId(q.obra) : undefined;
-  const destino = obra ? `/obra/${obra.id}?de=acervo` : '/estante';
+  const destino = obra ? `/obra/${obra.id}?de=acervo` : estado === 'sessao-expirada' ? '/ler/o1' : '/estante';
+  const comObra = obra ? `&obra=${obra.id}` : '';
   return (
     <>
       <Faixa tela="entrar" estado={estado} manter={{ obra: obra?.id }} />
@@ -29,11 +30,11 @@ export default async function Entrar({ searchParams }: PageProps<'/entrar'>) {
                   <p>Se este e-mail tiver uma conta, enviamos um link para criar uma nova senha. A resposta é a mesma para qualquer e-mail, por segurança. Se não chegar em alguns minutos, olhe a caixa de spam.</p>
                 </Aviso>
               ) : (
-                <FormularioSimulado destino="/entrar?estado=recuperar-enviado" rotulo="Enviar o link">
+                <FormularioSimulado destino={`/entrar?estado=recuperar-enviado${comObra}`} rotulo="Enviar o link">
                   <Campo nome="email" rotulo="E-mail" tipo="email" autoComplete="email" obrigatorio />
                 </FormularioSimulado>
               )}
-              <Botao href="/entrar" variante="secundario">Voltar para Entrar</Botao>
+              <Botao href={obra ? `/entrar?obra=${obra.id}` : '/entrar'} variante="secundario">Voltar para Entrar</Botao>
             </>
           ) : estado === 'criar-senha' ? (
             <>
@@ -48,7 +49,7 @@ export default async function Entrar({ searchParams }: PageProps<'/entrar'>) {
               <h1 className="text-3xl font-bold">Entrar</h1>
               {obra ? <p>Entre para ler <strong>{obra.titulo}</strong>.</p> : null}
               {estado === 'sessao-expirada' ? (
-                <Aviso><p className="font-semibold">Sua sessão expirou</p><p>Entre de novo: você volta para a mesma página, no mesmo ponto.</p></Aviso>
+                <Aviso><p className="font-semibold">Sua sessão expirou</p><p>Entre de novo: você volta para a mesma tela, no mesmo ponto (neste exemplo, o Leitor).</p></Aviso>
               ) : null}
               {estado === 'nao-convidado' ? (
                 <Aviso tipo="erro">
@@ -61,7 +62,7 @@ export default async function Entrar({ searchParams }: PageProps<'/entrar'>) {
                 <Campo nome="email" rotulo="E-mail" tipo="email" autoComplete="email" valor={estado === 'nao-convidado' ? 'visitante@exemplo.example' : undefined} obrigatorio />
                 <Campo nome="senha" rotulo="Senha" tipo="password" autoComplete="current-password" obrigatorio erro={estado === 'senha-errada' ? 'Senha incorreta. Confira a senha e tente de novo, ou use "Esqueci a senha".' : undefined} />
               </FormularioSimulado>
-              <p><Botao href="/entrar?estado=recuperar" variante="secundario">Esqueci a senha</Botao></p>
+              <p><Botao href={`/entrar?estado=recuperar${comObra}`} variante="secundario">Esqueci a senha</Botao></p>
             </>
           )}
         </div>

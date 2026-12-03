@@ -17,6 +17,7 @@ export const OBRAS: Obra[] = [
   { id: 'o2', titulo: 'Hokusai Manga, volume 1', autor: 'Katsushika Hokusai', tipo: 'CBZ', mb: 18.6, origem: 'sua', status: 'lendo', progresso: 8, posicao: 'Página 12 de 150' },
   { id: 'o3', titulo: 'Quincas Borba', autor: 'Machado de Assis', tipo: 'EPUB', mb: 0.4, origem: 'sua', status: 'quero', progresso: 0, posicao: 'Início' },
   { id: 'o4', titulo: 'Memórias Póstumas de Brás Cubas', autor: 'Machado de Assis', tipo: 'EPUB', mb: 0.2, origem: 'sua', status: 'lido', progresso: 100, posicao: 'Fim' },
+  { id: 'n1', titulo: 'Os Sertões', autor: 'Euclides da Cunha', tipo: 'EPUB', mb: 1.2, origem: 'sua', status: 'quero', progresso: 0, posicao: 'Início' },
   { id: 'a1', titulo: 'O Alienista', autor: 'Machado de Assis', tipo: 'EPUB', mb: 0.3, origem: 'acervo', status: 'quero', progresso: 0, posicao: 'Início' },
   { id: 'a2', titulo: 'Iracema', autor: 'José de Alencar', tipo: 'EPUB', mb: 0.3, origem: 'acervo', status: 'quero', progresso: 0, posicao: 'Início' },
   { id: 'a3', titulo: 'O Cortiço', autor: 'Aluísio Azevedo', tipo: 'EPUB', mb: 0.6, origem: 'acervo', status: 'quero', progresso: 0, posicao: 'Início' },
@@ -25,7 +26,9 @@ export const OBRAS: Obra[] = [
 ];
 
 export const obraPorId = (id: string): Obra | undefined => OBRAS.find((o) => o.id === id);
-export const DA_ESTANTE = OBRAS.filter((o) => o.origem === 'sua');
+/** A obra que o estado "Pronto" do envio acabou de enviar: ainda não entra nas contas da estante. */
+export const RECEM_ENVIADA = OBRAS.find((o) => o.id === 'n1')!;
+export const DA_ESTANTE = OBRAS.filter((o) => o.origem === 'sua' && o.id !== RECEM_ENVIADA.id);
 export const DO_ACERVO = OBRAS.filter((o) => o.origem === 'acervo');
 
 export const COTA_MB = 50;

@@ -65,7 +65,12 @@ export function estadoDe(tela: ChaveTela, bruto: string | string[] | undefined):
 
 /** Destinos do "voltar" das telas sem barra: lista fechada, nunca um caminho vindo da URL. */
 const ORIGENS: Record<string, string> = { inicio: '/', conta: ROTA_CONTA, enviar: '/enviar', leitor: '/ler/o1', estante: '/estante', acervo: '/acervo', recomendacoes: '/recomendacoes' };
-export function origemDe(bruto: string | string[] | undefined, padrao: string): string {
+/** A chave de origem da URL, só se estiver na lista fechada (nunca o texto cru, nunca `constructor`). */
+export function chaveDeOrigem(bruto: string | string[] | undefined): string | undefined {
   const chave = Array.isArray(bruto) ? bruto[0] : bruto;
-  return (chave && ORIGENS[chave]) || padrao;
+  return chave !== undefined && Object.hasOwn(ORIGENS, chave) ? chave : undefined;
+}
+export function origemDe(bruto: string | string[] | undefined, padrao: string): string {
+  const chave = chaveDeOrigem(bruto);
+  return chave ? ORIGENS[chave] : padrao;
 }

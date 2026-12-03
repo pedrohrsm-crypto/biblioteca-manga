@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Aviso, BarraDeUso, Botao, Erro, Pagina, Progresso } from '@/components/previa/blocos';
 import { Faixa } from '@/components/previa/faixa';
-import { COTA_MB, MB, USADO_MB } from '@/components/previa/dados';
+import { COTA_MB, MB, RECEM_ENVIADA, USADO_MB } from '@/components/previa/dados';
 import { estadoDe } from '@/components/previa/telas';
 
 export const metadata: Metadata = { title: 'Enviar' };
@@ -19,7 +19,7 @@ export default async function Enviar({ searchParams }: PageProps<'/enviar'>) {
       <Pagina>
         <div className="space-y-6">
           <h1 className="text-3xl font-bold">Enviar</h1>
-          <BarraDeUso usadoMb={USADO_MB} />
+          <BarraDeUso usadoMb={estado === 'pronto' ? Math.round((USADO_MB + RECEM_ENVIADA.mb) * 10) / 10 : USADO_MB} />
 
           {estado === 'normal' ? (
             <section aria-labelledby="t-novo" className="space-y-3">
@@ -69,8 +69,8 @@ export default async function Enviar({ searchParams }: PageProps<'/enviar'>) {
           {estado === 'pronto' ? (
             <Aviso tipo="sucesso">
               <p className="text-lg font-bold text-sucesso">Pronto! A obra está na sua estante</p>
-              <p>“Hokusai Manga, volume 1.cbz” (18,6 MB) foi enviado e validado.</p>
-              <div className="flex flex-wrap gap-2"><Botao href="/ler/o2">Ler agora</Botao><Botao href="/obra/o2?de=estante" variante="secundario">Ver a obra</Botao></div>
+              <p>“Os Sertões.epub” ({MB(RECEM_ENVIADA.mb)}) foi enviado e validado, e já aparece no espaço usado.</p>
+              <div className="flex flex-wrap gap-2"><Botao href={`/ler/${RECEM_ENVIADA.id}`}>Ler agora</Botao><Botao href={`/obra/${RECEM_ENVIADA.id}?de=estante`} variante="secundario">Ver a obra</Botao></div>
             </Aviso>
           ) : null}
 
